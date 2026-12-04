@@ -7,62 +7,70 @@ Plain HTML/CSS/JS. No build step, no framework, no third-party scripts.
 
 ```
 index.html      the landing page (hero, 3 case studies, packages, process, order form, FAQ)
-thanks.html     Netlify Forms success page (form action target)
+thanks.html     success page after the brief is sent
 404.html        not-found page
 css/style.css   all styles
 js/config.js    ← WALLET SLOTS + payment config (edit this)
 js/main.js      package preselect, wallet slot rendering, form guard
 js/qrcode.min.js vendored QR encoder (only loaded when a wallet address exists)
 assets/         og.jpg, shots/*.jpg (case study screenshots), icons
-netlify.toml    security headers + cache headers
-robots.txt, sitemap.xml
+robots.txt, sitemap.xml, .nojekyll
 ```
 
 ## Deploying an update
 
-The site is a **Netlify Drop app** (project `kaithorne`, account zaqswdekuhvca@gmail.com, Free plan).
+The site is served by **GitHub Pages** from this repository: branch `main`, folder `/` (root),
+HTTPS enforced. A push to `main` is the deploy — the build takes about a minute.
 
-1. Edit files in this folder.
-2. `python3` zip of the folder contents (index.html must be at the zip root) — or use the existing
-   `downloads/kaithorne-netlify-ready.zip` recipe.
-3. app.netlify.com → project `kaithorne` → **Drop new files** → choose the zip → **Publish**.
+1. Edit files in this repository (or locally in `sites/kaithorne/` of the working copy).
+2. Commit to `main`.
+3. Check https://github.com/RoQuKftas/kaithorne/deployments and reload the live URL.
 
-⚠️ **Publishing costs Netlify agent credits** (about 15 per publish on this project type, Dec 2026).
-Check the credit counter in the top-right before publishing. Batch your edits into one publish.
+Keep every asset path **relative** (`css/style.css`, `assets/shots/x.jpg`, never `/css/style.css`):
+the page lives under `/kaithorne/`, and a root-absolute path would resolve to
+`roqukftas.github.io/css/style.css` and 404.
 
-⚠️ `/assets/*` is cached for 7 days (`netlify.toml`). If you replace a screenshot with the same
-filename, returning visitors can see the old image for up to a week. Rename the file or shorten the
-cache header if that matters.
+The old Netlify deploy (`kaithorne.netlify.app`) still exists and is used only for one thing now:
+receiving the order form (see Forms). `netlify.toml` is kept in the working copy for that project but is
+not part of this repository, because GitHub Pages ignores it.
 
-## Adding the wallet address (the only thing still empty)
+## Adding the wallet address
 
 `js/config.js`:
 
 ```js
 window.KAITHORNE_CONFIG = {
   wallet: {
-    solanaUsdc: "",   // paste the base58 Solana address here
-    tronUsdt: ""      // paste the T… Tron address here
+    solanaUsdc: "",                                  // paste the base58 Solana address here
+    tronUsdt: "TCqWPF5AvNSWDXPKCz3wjfE3878LpRiyM9"   // USDT on TRON (TRC-20) — LIVE
   },
   nowpaymentsUrl: "", // optional checkout link
   depositNote: "50% to start, 50% on delivery. Send only on the network labelled below."
 };
 ```
 
-As soon as one address is present, the Payment panel on the page swaps the "your invoice carries the
-address" note for the address, a copy button and a QR code (QR is generated in the browser from the
-address — no external service sees it). Never put a placeholder or example address in here.
+As soon as one address is present, the Payment panel swaps the "your invoice carries the address" note
+for the address, a copy button and a QR code (the QR is generated in the browser from the address — no
+external service sees it). An empty slot prints nothing at all; never put a placeholder or example
+address in here.
 
-Before sharing: send yourself a $1 test on that network and confirm the tx hash on a block explorer.
+Before sharing a new address: send yourself a $1 test on that network and confirm the tx hash on a
+block explorer.
 
 ## Forms
 
-- Form name: `project-order` (declared in `index.html` with `data-netlify="true"`).
-- Netlify: project → Manage → Forms. Form detection must stay ON.
+GitHub Pages serves static files only, so the order form posts to the **Netlify Forms** endpoint that
+already exists for this project:
+
+- `index.html` → `<form ... action="https://kaithorne.netlify.app/thanks.html">` with the hidden
+  `form-name=project-order`. Netlify records the submission and shows its own "Brief received" page.
+  (Verified end to end on 2026-12-04 from the GitHub Pages origin — the notification email arrived.)
+- Netlify: project `kaithorne` → Manage → Forms. Form detection must stay ON, and the Netlify site must
+  stay published for the form to keep working.
 - Email notification: Form → Notifications → `zaqswdekuhvca@gmail.com`, subject
   "New brief from kaithorne.netlify.app".
-- Gmail put the first test notification in **Spam** (sender `formresponses@netlify.com`). It was marked
-  "not spam" once; if future submissions land in Spam again, add a Gmail filter:
-  `from:formresponses@netlify.com` → never send to spam.
-  Form submissions are also always visible in the Netlify dashboard, so a missed email is not a lost order.
 - Honeypot field: `bot-field` (hidden; bots that fill it are dropped).
+
+If the form ever needs to leave Netlify, the two drop-in replacements that need no server are
+FormSubmit (`https://formsubmit.co/<email>`, one activation click) or Formspree; either way only the
+`action` attribute and the `form-name` handling change.
