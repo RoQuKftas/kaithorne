@@ -6,7 +6,7 @@ Kai Thorne (@kaithorneai) — English portfolio + crypto-paid freelance landing 
 Plain HTML/CSS/JS. No build step, no framework, no third-party scripts.
 
 ```
-index.html      the landing page (hero, 3 case studies, packages, process, order form, FAQ)
+index.html      the landing page (hero, live showcase, 3 case studies, packages + price anchor, comparison table, scope & revision guarantee, process, order form, FAQ)
 thanks.html     success page after the brief is sent
 404.html        not-found page
 css/style.css   all styles
@@ -14,6 +14,7 @@ js/config.js    ← WALLET SLOTS + payment config (edit this)
 js/main.js      package preselect, wallet slot rendering, form guard
 js/qrcode.min.js vendored QR encoder (only loaded when a wallet address exists)
 assets/         og.jpg, shots/*.jpg (case study screenshots), icons
+assets/shots/live-*.webp + live-*.jpg   showcase screenshots (1400×876), WebP with a JPEG fallback
 robots.txt, sitemap.xml, .nojekyll
 ```
 

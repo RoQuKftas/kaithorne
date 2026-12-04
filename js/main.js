@@ -18,6 +18,19 @@
     });
   });
 
+  /* ---------- payment network default follows the live wallet ---------- */
+
+  var networkSelect = document.getElementById("f-network");
+  if (networkSelect) {
+    var hasTron = String(cfgWallet.tronUsdt || "").trim().length > 0;
+    var hasSol = String(cfgWallet.solanaUsdc || "").trim().length > 0;
+    /* When exactly one network has a live address, that is the honest default.
+       With both empty or both filled, the markup's own default stands. */
+    if (hasTron !== hasSol) {
+      networkSelect.value = hasTron ? "USDT (TRC-20)" : "USDC (Solana)";
+    }
+  }
+
   /* ---------- wallet slot ---------- */
 
   var slot = document.getElementById("wallet-slot");
